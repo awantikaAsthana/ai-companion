@@ -8,6 +8,7 @@ import {
   index,
   jsonb,
   boolean,
+  integer,
 } from "drizzle-orm/pg-core";
 
 export const characterVisibilityEnum = pgEnum("character_visibility", [
@@ -20,6 +21,11 @@ export const users = pgTable("users", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   name: varchar("name", { length: 100 }),
   passwordHash: varchar("password_hash", { length: 255 }),
+  memoryMessageLimit: integer("memory_message_limit").default(20).notNull(),
+  selectedCharacterId: uuid("selected_character_id"),
+  questionnaireResponses: jsonb("questionnaire_responses").$type<
+    Record<string, unknown>
+  >().default({}).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
@@ -62,6 +68,13 @@ export const characters = pgTable(
     systemPrompt: text("system_prompt").notNull(),
     visibility: characterVisibilityEnum("visibility").default("private").notNull(),
     isPublished: boolean("is_published").default(false).notNull(),
+    agePresentation: varchar("age_presentation", { length: 50 }),
+    genderPresentation: varchar("gender_presentation", { length: 50 }),
+    emotionalStyle: varchar("emotional_style", { length: 100 }),
+    energy: varchar("energy", { length: 100 }),
+    appearanceStyle: varchar("appearance_style", { length: 100 }),
+    backstory: text("backstory"),
+    voicePreference: varchar("voice_preference", { length: 100 }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

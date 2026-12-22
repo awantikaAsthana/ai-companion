@@ -16,6 +16,8 @@ import {
   HeartHandshake,
   MessageCircle,
   Compass,
+  Check,
+  User,
 } from "lucide-react";
 import {
   getCharacterById,
@@ -28,6 +30,11 @@ import type {
 } from "@/lib/characters/schemas";
 import { CharacterForm } from "@/components/characters/character-form";
 
+interface DiscoveryProfile {
+  selectedCharacterId: string | null;
+  questionnaireResponses: Record<string, unknown>;
+}
+
 export default function CharacterProfilePage({
   params,
 }: {
@@ -38,11 +45,13 @@ export default function CharacterProfilePage({
   const router = useRouter();
 
   const [character, setCharacter] = useState<CharacterResponse | null>(null);
+  const [selectedProfile, setSelectedProfile] = useState<DiscoveryProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [chatNotice, setChatNotice] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [selecting, setSelecting] = useState(false);
 
   async function loadCharacter() {
     setLoading(true);
@@ -57,12 +66,29 @@ export default function CharacterProfilePage({
     }
   }
 
+  async function loadProfile() {
+    try {
+      const res = await fetch("/api/discover/profile", {
+        headers: { Accept: "application/json" },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSelectedProfile(data);
+      }
+    } catch {
+      // Profile fetch is non-fatal
+    }
+  }
+
   useEffect(() => {
     loadCharacter();
+    loadProfile();
   }, [characterId]);
 
   const isOwner = Boolean(character && "creatorId" in character);
   const ownerChar = isOwner ? (character as CharacterOwnerResponse) : null;
+  const isSelected =
+    selectedProfile?.selectedCharacterId === characterId;
 
   async function handleTogglePublish() {
     if (!ownerChar) return;
@@ -86,6 +112,29 @@ export default function CharacterProfilePage({
       router.push("/app");
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to delete character");
+    }
+  }
+
+  async function handleSelectCompanion() {
+    if (!character || isOwner || isSelected) return;
+    setSelecting(true);
+    try {
+      const res = await fetch("/api/discover/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ characterId: character.id }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to select companion");
+        return;
+      }
+      setSelectedProfile((prev) => (prev ? { ...prev, selectedCharacterId: character.id } : null));
+      router.refresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to select companion");
+    } finally {
+      setSelecting(false);
     }
   }
 
@@ -176,16 +225,43 @@ export default function CharacterProfilePage({
               <span>{isEditing ? "Close Editor" : "Edit Presence"}</span>
             </button>
 
+              <button
+                onClick={handleDelete}
+                className="inline-flex items-center gap-1.5 rounded-full border border-rose-900/60 bg-rose-950/30 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-900/40 transition-colors"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Delete</span>
+              </button>
+            </div>
+          )}
+          {!isOwner && character && (
             <button
-              onClick={handleDelete}
-              className="inline-flex items-center gap-1.5 rounded-full border border-rose-900/60 bg-rose-950/30 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-900/40 transition-colors"
+              onClick={handleSelectCompanion}
+              disabled={selecting || isSelected}
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200 touch-manipulation ${
+                isSelected
+                  ? "border-[#C9A46A]/60 bg-[#21080C]/60 text-[#C9A46A] hover:bg-[#21080C]/80"
+                  : selecting
+                    ? "border-[#430D15] bg-[#090405]/50 text-[#BFA8A8]/40 cursor-not-allowed"
+                    : "border-[#C9A46A]/60 bg-[#120507] text-[#F5E9E5] hover:border-[#C9A46A] hover:bg-[#21080C]"
+              }`}
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Delete</span>
+              {selecting ? (
+                <span className="flex items-center gap-1">Selecting…</span>
+              ) : isSelected ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Your Selected Companion</span>
+                </>
+              ) : (
+                <>
+                  <User className="h-3.5 w-3.5" />
+                  <span>Select as Companion</span>
+                </>
+              )}
             </button>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
       {/* Edit Form Modal/Drawer Area if editing */}
       {isEditing && ownerChar && (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, ArrowLeft } from "lucide-react";
+import { SparklesIcon, ArrowLeftIcon } from "@/components/auth/auth-icons";
 import { AuthBackground } from "@/components/auth/auth-background";
 
 export default function AuthLayout({
@@ -20,8 +20,7 @@ export default function AuthLayout({
           aria-label="Ecstasy Home"
         >
           <span className="relative flex h-7 w-7 items-center justify-center rounded-full border border-[#C9A46A]/30 bg-[#21080C]/80 transition-all duration-300 group-hover:border-[#C9A46A]/60 group-hover:shadow-[0_0_15px_rgba(201,164,106,0.3)]">
-            <Sparkles className="h-3.5 w-3.5 text-[#C9A46A] transition-transform duration-300 group-hover:scale-110" />
-          </span>
+              <SparklesIcon />          </span>
           <span className="font-serif text-xl tracking-wide text-[#F5E9E5] transition-colors duration-300 group-hover:text-[#C9A46A]">
             Ecstasy
           </span>
@@ -31,7 +30,7 @@ export default function AuthLayout({
           href="/"
           className="group inline-flex items-center gap-2 text-xs font-light tracking-[0.16em] uppercase text-[#BFA8A8] transition-colors duration-300 hover:text-[#C9A46A]"
         >
-          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
+          <ArrowLeftIcon />
           <span>Return Home</span>
         </Link>
       </header>
