@@ -19,7 +19,6 @@ interface DiscoveryProfile {
   selectedCharacter?: {
     id: string;
     name: string;
-    systemPrompt: string;
   } | null;
 }
 

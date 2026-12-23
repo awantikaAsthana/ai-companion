@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth/get-user";
 import { selectCompanionSchema } from "@/lib/discovery/schemas";
-import { selectCompanion } from "@/lib/discovery/service";
+import { canSelectCharacter, selectCompanion } from "@/lib/discovery/service";
 
 export async function POST(request: Request) {
   const user = await getAuthUser(request);
@@ -22,6 +22,10 @@ export async function POST(request: Request) {
       { error: "Validation failed", details: parsed.error.issues },
       { status: 400 },
     );
+  }
+
+  if (!(await canSelectCharacter(user.id, parsed.data.characterId))) {
+    return NextResponse.json({ error: "Character not found" }, { status: 404 });
   }
 
   await selectCompanion(user.id, parsed.data.characterId);

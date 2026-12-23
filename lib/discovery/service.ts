@@ -1,6 +1,6 @@
 import { db } from "@/db";
-import { users } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { characters, users } from "@/db/schema";
+import { and, eq, or } from "drizzle-orm";
 import type { QuestionnaireAnswers } from "./recommendation";
 
 export interface UserDiscoveryProfile {
@@ -53,35 +53,36 @@ export async function selectCompanion(
     .where(eq(users.id, userId));
 }
 
+// Your own character, or a public one that has been published.
+function accessibleBy(userId: string) {
+  return or(
+    eq(characters.creatorId, userId),
+    and(eq(characters.visibility, "public"), eq(characters.isPublished, true)),
+  );
+}
+
+export async function canSelectCharacter(
+  userId: string,
+  characterId: string,
+): Promise<boolean> {
+  const [char] = await db
+    .select({ id: characters.id })
+    .from(characters)
+    .where(and(eq(characters.id, characterId), accessibleBy(userId)))
+    .limit(1);
+  return Boolean(char);
+}
+
 export async function getSelectedCharacter(
   userId: string,
-): Promise<{ id: string; name: string; systemPrompt: string } | null> {
-  const [user] = await db
-    .select({
-      selectedCharacterId: users.selectedCharacterId,
-    })
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1);
+): Promise<{ id: string; name: string } | null> {
+  const { selectedCharacterId } = await getUserDiscoveryProfile(userId);
+  if (!selectedCharacterId) return null;
 
-  if (!user?.selectedCharacterId) return null;
-
-  const { characters } = await import("@/db/schema");
   const [char] = await db
-    .select({
-      id: characters.id,
-      name: characters.name,
-      systemPrompt: characters.systemPrompt,
-    })
+    .select({ id: characters.id, name: characters.name })
     .from(characters)
-    .where(eq(characters.id, user.selectedCharacterId))
+    .where(and(eq(characters.id, selectedCharacterId), accessibleBy(userId)))
     .limit(1);
-
-  if (!char) return null;
-
-  return {
-    id: char.id,
-    name: char.name,
-    systemPrompt: char.systemPrompt,
-  };
+  return char ?? null;
 }
