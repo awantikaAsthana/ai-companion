@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "db:seed": "tsx scripts/seed-characters.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx tests/db/connection.test.ts && node --import tsx --test tests/auth/auth.test.ts && node --import tsx --test tests/characters/characters.test.ts && node --import tsx --test --test-force-exit tests/discovery/select.test.ts"
   },

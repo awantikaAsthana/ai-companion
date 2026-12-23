@@ -5,6 +5,8 @@ import { db } from "../../db/index.js";
 import { users, characters } from "../../db/schema.js";
 import { createSession } from "../../lib/auth/session.js";
 import * as SelectRoute from "../../app/api/discover/select/route.js";
+import * as ResultsRoute from "../../app/api/discover/results/route.js";
+import { seedDiscoveryCharacters } from "../../lib/discovery/seed.js";
 import * as ProfileRoute from "../../app/api/discover/profile/route.js";
 
 const createdUsers: string[] = [];
@@ -52,5 +54,22 @@ describe("selecting a companion", () => {
     const body = await res.json();
     assert.equal(body.selectedCharacter.name, "Secret");
     assert.ok(!JSON.stringify(body).includes("TOP SECRET"));
+  });
+
+  it("lets a user choose every recommended character, without prompts", async () => {
+    await seedDiscoveryCharacters();
+    await seedDiscoveryCharacters(); // safe to run twice
+    const { cookie } = await makeUser("quiz");
+
+    const res = await ResultsRoute.GET(
+      new Request("http://test/api/discover/results", { headers: { cookie } }),
+    );
+    const { recommendations } = await res.json();
+
+    assert.equal(recommendations.length, 3);
+    for (const { character } of recommendations) {
+      assert.equal(character.systemPrompt, undefined);
+      assert.equal((await select(cookie, character.id)).status, 200);
+    }
   });
 });

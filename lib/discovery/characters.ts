@@ -24,7 +24,7 @@ export interface DiscoveryCharacter {
 
 export const DISCOVERY_CHARACTERS: DiscoveryCharacter[] = [
   {
-    id: "comforter-001",
+    id: "a0000000-0000-4000-8000-000000000001",
     name: "Elena",
     tagline: "I notice the things you never say out loud.",
     description:
@@ -68,7 +68,7 @@ export const DISCOVERY_CHARACTERS: DiscoveryCharacter[] = [
     ],
   },
   {
-    id: "intellectual-002",
+    id: "a0000000-0000-4000-8000-000000000002",
     name: "Julian",
     tagline: "Give me your unfiltered mind. I have time.",
     description:
@@ -113,7 +113,7 @@ export const DISCOVERY_CHARACTERS: DiscoveryCharacter[] = [
     ],
   },
   {
-    id: "playful-003",
+    id: "a0000000-0000-4000-8000-000000000003",
     name: "Maya",
     tagline: "Don't pretend you're not intrigued.",
     description:
@@ -151,7 +151,7 @@ export const DISCOVERY_CHARACTERS: DiscoveryCharacter[] = [
     ],
   },
   {
-    id: "romantic-004",
+    id: "a0000000-0000-4000-8000-000000000004",
     name: "Clara",
     tagline: "Tell me what made your heart race today.",
     description:
@@ -189,7 +189,7 @@ export const DISCOVERY_CHARACTERS: DiscoveryCharacter[] = [
     ],
   },
   {
-    id: "adventurer-005",
+    id: "a0000000-0000-4000-8000-000000000005",
     name: "Roman",
     tagline: "You don't have to carry everything alone tonight.",
     description:
@@ -227,7 +227,7 @@ export const DISCOVERY_CHARACTERS: DiscoveryCharacter[] = [
     ],
   },
   {
-    id: "mysterious-006",
+    id: "a0000000-0000-4000-8000-000000000006",
     name: "Soren",
     tagline: "The world is noisy. Let's make our own quiet.",
     description:
@@ -265,7 +265,7 @@ export const DISCOVERY_CHARACTERS: DiscoveryCharacter[] = [
     ],
   },
   {
-    id: "motivator-007",
+    id: "a0000000-0000-4000-8000-000000000007",
     name: "Talia",
     tagline: "What would you do if you knew you couldn't fail?",
     description:
@@ -303,7 +303,7 @@ export const DISCOVERY_CHARACTERS: DiscoveryCharacter[] = [
     ],
   },
   {
-    id: "creative-008",
+    id: "a0000000-0000-4000-8000-000000000008",
     name: "Juno",
     tagline: "Let's make something that doesn't exist yet.",
     description:

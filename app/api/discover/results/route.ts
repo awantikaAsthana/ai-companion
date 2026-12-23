@@ -13,7 +13,13 @@ export async function GET(request: Request) {
   const profile = await getUserDiscoveryProfile(user.id);
   const answers = profile.questionnaireResponses;
 
-  const recommendations = recommendCharacters(answers, DISCOVERY_CHARACTERS);
+  // Built-in prompts stay on the server.
+  const recommendations = recommendCharacters(answers, DISCOVERY_CHARACTERS).map(
+    ({ character: { systemPrompt: _systemPrompt, ...character }, ...rest }) => ({
+      ...rest,
+      character,
+    }),
+  );
 
   return NextResponse.json({
     recommendations,
